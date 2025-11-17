@@ -4,6 +4,7 @@ dotenv.config()
 
 // imports
 import express from "express";
+import helmet from "helmet";
 import { loggerMiddleware } from "./middlewares/logger.js"
 import { authMiddleware } from "./middlewares/jwtAuth.js";
 import { connectRedis } from "./redisClient.js";
@@ -24,6 +25,9 @@ const setupMiddlewares = async () => {
     await connectRedis();
 
     // middleware pipeline
+
+    // helmet for security headers
+    app.use(helmet());
 
     // cors middleware
     app.use(corsMiddleware);
