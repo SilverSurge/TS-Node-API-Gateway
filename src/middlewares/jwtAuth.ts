@@ -27,21 +27,21 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
         // get auth header
         const authHeader = req.headers.authorization;
         if (!authHeader?.startsWith("Bearer ")) {
-            console.log("[authMiddleware]: missing or invalid authorization header!!");
+            console.log("[AuthMiddleware]: missing or invalid authorization header!!");
             return res.status(401).json({ error: "missing or invalid authorization header!!" });
         }
 
         // get token
         const token = authHeader.split(" ")[1];
         if(!token) {
-            console.log("[authMiddleware]: missing token!!");
+            console.log("[AuthMiddleware]: missing token!!");
             return res.status(401).json({error: "missing token!!"});
         }
 
         // decode token header (to get the kid)
         const decodedHeader = jwt.decode(token, { complete: true }) as { header: { kid: string } } | null;
         if (!decodedHeader || !decodedHeader.header.kid) {
-            console.log("[authMiddleware]: invalid token header");
+            console.log("[AuthMiddleware]: invalid token header");
             return res.status(401).json({ error: "invalid token header!!" });
         }
 
@@ -56,12 +56,12 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
 
         // attach verified payload to request
         (req as any).user = verified;
-        console.log("[authMiddleware]: sucessfully passing on to next()")
+        console.log("[AuthMiddleware]: sucessfully passing on to next()")
 
         next();
 
     } catch (err) {
-        console.error("[authMiddleware]:", err);
+        console.error("[AuthMiddleware]:", err);
         res.status(401).json({ error: "unauthorized!!" });
     }
 };

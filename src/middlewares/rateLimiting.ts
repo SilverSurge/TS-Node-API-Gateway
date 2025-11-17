@@ -13,7 +13,7 @@ const MAX_REQUESTS_UNAUTHED = Number(process.env.MAX_REQUESTS_UNAUTHED)     || 2
 export const rateLimiterMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     // Ensure Redis client is connected, otherwise fail open
     if (!redisClient.isReady) {
-        console.warn("[rateLimiterMiddleware]: Redis not connected. Failing open.");
+        console.warn("[RateLimiterMiddleware]: Redis not connected. Failing open.");
         return next();
     }
 
@@ -38,16 +38,16 @@ export const rateLimiterMiddleware = async (req: Request, res: Response, next: N
 
         // check if the count exceeds the limit
         if (currentCount > maxRequests) {
-            console.log(`[rateLimiterMiddleware]: Rate limit exceeded for ${identifier}`);
+            console.log(`[RateLimiterMiddleware]: Rate limit exceeded for ${identifier}`);
             return res.status(429).json({ error: "Too Many Requests" });
         }
 
         // allow the request to proceed
-        console.log("[rateLimiterMiddleware]: sucessfully passing on to next()")
+        console.log("[RateLimiterMiddleware]: sucessfully passing on to next()")
         next();
 
     } catch (err) {
-        console.error("[rateLimiterMiddleware]: error in redis: ", err);
+        console.error("[RateLimiterMiddleware]: error in redis: ", err);
         // "fail open" - if redis fails, let the request through
         // this prevents the rate limiter from taking down the whole app
         next();

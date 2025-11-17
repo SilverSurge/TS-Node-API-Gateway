@@ -9,6 +9,7 @@ import { authMiddleware } from "./middlewares/jwtAuth.js";
 import { connectRedis } from "./redisClient.js";
 import { rateLimiterMiddleware } from "./middlewares/rateLimiting.js";
 import { corsMiddleware } from "./middlewares/corsMw.js";
+import { globalErrorHandler } from "./middlewares/errorHandler.js";
 
 
 
@@ -44,6 +45,16 @@ app.get("/ping", (_, res) => {
     res.status(200).json({"ping": "pong"});
 })
 
+
+// catch all unhandled routes
+app.use((req, res, next) => {
+    // return a 404 response for any unhandled routes
+    res.status(404).json({ error: "Not Found" });
+});
+
+// global error handler (must be last)
+// this will catch any error thrown by any middleware or route handler above it
+app.use(globalErrorHandler);
 
 // start listening
 const PORT = process.env.PORT || 3000;
